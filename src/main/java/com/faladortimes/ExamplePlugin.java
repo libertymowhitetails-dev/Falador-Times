@@ -1,5 +1,5 @@
 
-package com.example;
+package com.faladortimes;
 
 import com.google.inject.Provides;
 import com.google.gson.Gson;
@@ -1997,8 +1997,9 @@ public class ExamplePlugin extends Plugin
 				death.description = "**" + death.player + "** has died in a possible PvP encounter!\n\n"
 						+ "**World:** " + death.world + "\n"
 						+ "**Classification:** Suspected PvP (unconfirmed)\n"
-						+ "**Recent observed opponents:** " + names + "\n"
-						+ "**Killer:** " + suspectedKiller() + "\n"
+						+ (config.includeOpponentNames()
+								? "**Recent observed opponents:** " + names + "\n**Killer:** " + suspectedKiller() + "\n"
+								: "**Opponent names:** Hidden by privacy setting\n")
 						+ "**Pre-death carried value:** " + value;
 				pendingDeath = death;
 				captureDeath(death);

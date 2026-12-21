@@ -1,5 +1,5 @@
 
-package com.example;
+package com.faladortimes;
 
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
@@ -117,6 +117,11 @@ public interface ExampleConfig extends Config {
 		return true;
 	}
 
+	@ConfigItem(keyName = "includeOpponentNames", name = "Include Opponent Names",
+			description = "Share observed opponent names in suspected PvP reports; attribution is unconfirmed",
+			section = obituaries, position = 2)
+	default boolean includeOpponentNames() { return false; }
+
 	@ConfigItem(
 			keyName = "kcMilestones",
 			name = "KC Milestones",
@@ -181,11 +186,11 @@ public interface ExampleConfig extends Config {
 	@ConfigItem(
 			keyName = "includeLootScreenshot",
 			name = "Include In-Game Screenshots",
-			description = "Attach an in-game screenshot to all event notifications",
+			description = "Share game screenshots with your Discord channel; may include chat and other player names",
 			section = headquarters, position = 2
 	)
 	default boolean includeLootScreenshot() {
-		return true;
+		return false;
 	}
 
 	@ConfigItem(

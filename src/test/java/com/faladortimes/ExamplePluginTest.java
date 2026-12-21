@@ -1,4 +1,4 @@
-package com.example;
+package com.faladortimes;
 
 import net.runelite.client.RuneLite;
 import net.runelite.client.externalplugins.ExternalPluginManager;

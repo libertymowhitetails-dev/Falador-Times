@@ -7,7 +7,7 @@
 ### Gielinor's most unreliable newspaper.
 ### Your clan's most reliable informant.
 
-![Version](https://img.shields.io/badge/version-0.10.5-gold)
+![Version](https://img.shields.io/badge/version-0.10.6-gold)
 ![RuneLite](https://img.shields.io/badge/RuneLite-Plugin-orange)
 ![Discord](https://img.shields.io/badge/Discord-Integrated-5865F2)
 ![Status](https://img.shields.io/badge/status-Release%20Candidate-yellow)
@@ -59,7 +59,7 @@ Nobody is safe from the press.
 ### Obituaries
 - PvM death reports
 - Suspected PvP death reports
-- Opponent identification when available
+- Optional opponent identification when available (off by default)
 - Estimated GP lost when available
 
 ### RNG Rehabilitation Center
@@ -70,7 +70,7 @@ Nobody is safe from the press.
 
 ### Newspaper Headquarters
 - Discord webhook integration
-- Optional in-game screenshots
+- Optional in-game screenshots (off by default for new configurations)
 - Optional item thumbnails
 - Classic and Unfiltered humor modes
 - Hundreds of randomized headlines
@@ -195,7 +195,7 @@ Remove private webhook URLs and other sensitive information before submitting re
 
 ## Development Status
 
-Current version: **v0.10.5 — Release Candidate**
+Current version: **v0.10.6 — Release Candidate**
 
 The plugin is undergoing final testing, documentation and preparation for RuneLite Plugin Hub submission.
 

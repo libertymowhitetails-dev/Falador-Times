@@ -7,10 +7,10 @@
 ### Gielinor's most unreliable newspaper.
 ### Your clan's most reliable informant.
 
-![Version](https://img.shields.io/badge/version-0.10.7-gold)
+![Version](https://img.shields.io/badge/version-1.0.0-gold)
 ![RuneLite](https://img.shields.io/badge/RuneLite-Plugin-orange)
 ![Discord](https://img.shields.io/badge/Discord-Integrated-5865F2)
-![Status](https://img.shields.io/badge/status-Release%20Candidate-yellow)
+![Status](https://img.shields.io/badge/status-Pending%20Plugin%20Hub%20Approval-yellow)
 
 **Your achievements. Your failures. Everyone's business.**
 
@@ -149,7 +149,7 @@ Drop rate availability depends on the supported Wiki data.
 
 ## Installation
 
-The Falador Times is currently in release candidate testing.
+The Falador Times v1.0.0 is prepared for its first public source release.
 
 Public installation through the RuneLite Plugin Hub is pending submission and approval.
 
@@ -197,9 +197,9 @@ Remove private webhook URLs and other sensitive information before submitting re
 
 ## Development Status
 
-Current version: **v0.10.7 — Release Candidate**
+Current version: **v1.0.0 — Pending Plugin Hub Approval**
 
-The plugin is undergoing final testing, documentation and preparation for RuneLite Plugin Hub submission.
+The first release is prepared for RuneLite Plugin Hub submission; approval and continued gameplay testing remain pending.
 
 ---
 

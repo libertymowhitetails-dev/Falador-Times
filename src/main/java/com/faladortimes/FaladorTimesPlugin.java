@@ -1547,7 +1547,7 @@ public class FaladorTimesPlugin extends Plugin
                 .addQueryParameter("action", "bucket").addQueryParameter("query", query)
                 .addQueryParameter("format", "json").build();
             Request request = new Request.Builder().url(url)
-                .header("User-Agent", "TheFaladorTimes/0.10.7 (RuneLite community plugin; OSRS drop lookup)").build();
+                .header("User-Agent", "TheFaladorTimes/1.0.0 (RuneLite community plugin; OSRS drop lookup)").build();
             Call call = httpClient.newCall(request);
             call.enqueue(new Callback() {
                 public void onFailure(Call c, IOException e) { log.warn("Wiki lookup failed for {}", name, e); result.complete(""); }

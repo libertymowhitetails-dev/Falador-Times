@@ -2,13 +2,25 @@
 
 All notable changes to The Falador Times are documented here.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-21
 
-### Planned
-- Official public release.
-- Final security and compliance review.
-- RuneLite Plugin Hub submission.
-- Continued gameplay compatibility testing.
+### First Official Release
+- Initial public source release of The Falador Times.
+- Discord-integrated satirical newspaper reports.
+- Loot, achievements, bossing, raids and pet notifications.
+- PvM and suspected PvP death reports.
+- Personal best and dry streak notifications.
+- Custom item watchlists and GP value filters.
+- Optional screenshots and configurable headline humor.
+- Privacy controls and notification testing center.
+- BSD 2-Clause open-source license.
+- Prepared for RuneLite Plugin Hub submission.
+
+### Credits
+- Project creator and contributor: Yoqie.
+
+### Status
+- RuneLite Plugin Hub approval pending; continued gameplay testing planned.
 
 ## [0.10.7] - Compliance hardening
 

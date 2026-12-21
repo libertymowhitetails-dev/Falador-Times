@@ -10,6 +10,13 @@ All notable changes to The Falador Times are documented here.
 - RuneLite Plugin Hub submission.
 - Continued gameplay compatibility testing.
 
+## [0.10.7] - Compliance hardening
+
+- Suppress queued reports across plugin shutdown and restart.
+- Limit persistent PvP tracking to enabled PK reports.
+- Clear temporary tracking on shutdown.
+- Rename Java classes and document network requests.
+
 ## [0.10.6] - Public Release Preparation
 
 - Screenshots disabled by default for new configurations.

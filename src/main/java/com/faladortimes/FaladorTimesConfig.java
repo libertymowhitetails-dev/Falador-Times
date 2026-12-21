@@ -8,7 +8,7 @@ import net.runelite.client.config.ConfigSection;
 
 
 @ConfigGroup("faladortimes")
-public interface ExampleConfig extends Config {
+public interface FaladorTimesConfig extends Config {
 
     @ConfigSection(name = "Newspaper Headquarters", description = "Discord connection and report appearance", position = 0, closedByDefault = false)
     String headquarters = "headquarters";

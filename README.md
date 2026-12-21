@@ -7,7 +7,7 @@
 ### Gielinor's most unreliable newspaper.
 ### Your clan's most reliable informant.
 
-![Version](https://img.shields.io/badge/version-0.10.6-gold)
+![Version](https://img.shields.io/badge/version-0.10.7-gold)
 ![RuneLite](https://img.shields.io/badge/RuneLite-Plugin-orange)
 ![Discord](https://img.shields.io/badge/Discord-Integrated-5865F2)
 ![Status](https://img.shields.io/badge/status-Release%20Candidate-yellow)
@@ -159,6 +159,8 @@ Developers can clone this repository and run the plugin using the Gradle develop
 
 ## Privacy & Security
 
+Network requests use RuneLite’s injected HTTP client. Reports are posted to the configured HTTPS Discord webhook. NPC names are sent to the OSRS Wiki Bucket API for enabled drop-rate lookups; item thumbnails reference static.runelite.net. PK reports track recent interactions and carried inventory locally when enabled; opponent names are only included in report text when explicitly enabled. Screenshots can independently reveal names and chat. Disabling the plugin suppresses queued reports; requests already submitted may still arrive.
+
 The plugin sends enabled notification information to the Discord webhook configured by the user.
 
 Depending on enabled settings, reports may include:
@@ -195,7 +197,7 @@ Remove private webhook URLs and other sensitive information before submitting re
 
 ## Development Status
 
-Current version: **v0.10.6 — Release Candidate**
+Current version: **v0.10.7 — Release Candidate**
 
 The plugin is undergoing final testing, documentation and preparation for RuneLite Plugin Hub submission.
 

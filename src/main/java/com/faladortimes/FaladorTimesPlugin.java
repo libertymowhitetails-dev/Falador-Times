@@ -65,7 +65,7 @@ import java.util.concurrent.ScheduledExecutorService;
 		description = "Reporting the achievements and questionable decisions of Gielinor.",
 		tags = {"discord", "loot", "collection", "boss", "death"}
 )
-public class ExamplePlugin extends Plugin
+public class FaladorTimesPlugin extends Plugin
 {
     private static final String[] LOOT_RAW = {
         "JAGEX FINALLY GIVES A SHIT!",
@@ -170,7 +170,7 @@ public class ExamplePlugin extends Plugin
     };
     private String pickHeadline(String[] classic) {
         String[] pool = classic;
-        if (config.headlineHumor() == ExampleConfig.HeadlineHumor.UNFILTERED) {
+        if (config.headlineHumor() == FaladorTimesConfig.HeadlineHumor.UNFILTERED) {
             if (classic == LOOT_HEADLINES) pool = LOOT_RAW;
             else if (classic == DEATH_HEADLINES) pool = DEATH_RAW;
             else if (classic == PK_HEADLINES) pool = PK_RAW;
@@ -192,7 +192,7 @@ public class ExamplePlugin extends Plugin
     }
 
 	@Inject
-	private ExampleConfig config;
+	private FaladorTimesConfig config;
 
 	@Inject
 	private ConfigManager configManager;
@@ -573,9 +573,15 @@ public class ExamplePlugin extends Plugin
         "SPACEBAR EARNS A MEDAL!"
     };
 
+	private volatile boolean active;
+	private volatile long generation;
+	private boolean current(long token) { return active && generation == token; }
+
 	@Override
 	protected void startUp()
 	{
+        generation++;
+        active = true;
         resetLootReports();
         reportedEvents.clear();
         recentPbReports.clear();
@@ -589,21 +595,31 @@ public class ExamplePlugin extends Plugin
 	@Override
 	protected void shutDown()
 	{
-		log.info("The Falador Times has stopped printing.");
+		active = false;
+        generation++;
+        pendingDeath = null;
+        clearForensics();
+        resetLootReports();
+        reportedEvents.clear();
+        recentPbReports.clear();
+        wikiPages.clear();
+        log.info("The Falador Times has stopped printing.");
 	}
 
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (!"faladortimes".equals(event.getGroup()))
+		if (!active || !"faladortimes".equals(event.getGroup()))
 		{
 			return;
 		}
 
+        final long token = generation;
         if ("sendTestReport".equals(event.getKey()) && "true".equals(event.getNewValue())) {
-            ExampleConfig.TestReportType type = config.testReportType();
+            FaladorTimesConfig.TestReportType type = config.testReportType();
             configManager.setConfiguration("faladortimes", "sendTestReport", false);
             clientThread.invokeLater(() -> {
+                if (!current(token)) return;
                 try { sendSimulatedReport(type); }
                 catch (RuntimeException e) { log.error("Simulated report failed", e); }
             });
@@ -614,6 +630,7 @@ public class ExamplePlugin extends Plugin
 		{
 			configManager.setConfiguration("faladortimes", "testPetNotification", false);
 			clientThread.invokeLater(() -> {
+                if (!current(token)) return;
 				try
 				{
 					log.info("Pet test: starting simulated Vorki report");
@@ -647,7 +664,7 @@ public class ExamplePlugin extends Plugin
 
 
     // Simulations deliberately bypass all event handlers and persistent counters.
-    private void sendSimulatedReport(ExampleConfig.TestReportType type) {
+    private void sendSimulatedReport(FaladorTimesConfig.TestReportType type) {
         String[] headlines;
         int color, icon;
         String details;
@@ -730,7 +747,8 @@ public class ExamplePlugin extends Plugin
 	{
 
 
-		String configuredWebhook = config.webhookUrl();
+		if (!active) return;
+        String configuredWebhook = config.webhookUrl();
 		String webhook = configuredWebhook == null ? "" : configuredWebhook.trim();
 
 		if (webhook.isEmpty())
@@ -843,7 +861,8 @@ public class ExamplePlugin extends Plugin
 				.post(body)
 				.build();
 
-		httpClient.newCall(request).enqueue(new Callback()
+		if (!active) return;
+        httpClient.newCall(request).enqueue(new Callback()
 		{
 			@Override
 			public void onFailure(Call call, IOException e)
@@ -873,9 +892,9 @@ public class ExamplePlugin extends Plugin
 	}
 
 	@Provides
-	ExampleConfig provideConfig(ConfigManager configManager)
+	FaladorTimesConfig provideConfig(ConfigManager configManager)
 	{
-		return configManager.getConfig(ExampleConfig.class);
+		return configManager.getConfig(FaladorTimesConfig.class);
 	}
 
     private static final Pattern PB_MESSAGE = Pattern.compile(
@@ -1528,7 +1547,7 @@ public class ExamplePlugin extends Plugin
                 .addQueryParameter("action", "bucket").addQueryParameter("query", query)
                 .addQueryParameter("format", "json").build();
             Request request = new Request.Builder().url(url)
-                .header("User-Agent", "TheFaladorTimes/0.10.5 (RuneLite community plugin; OSRS drop lookup)").build();
+                .header("User-Agent", "TheFaladorTimes/0.10.7 (RuneLite community plugin; OSRS drop lookup)").build();
             Call call = httpClient.newCall(request);
             call.enqueue(new Callback() {
                 public void onFailure(Call c, IOException e) { log.warn("Wiki lookup failed for {}", name, e); result.complete(""); }
@@ -1592,6 +1611,7 @@ public class ExamplePlugin extends Plugin
 
     private void sendNpcWithRate(String title, String description, String imageUrl, String source, String item)
     {
+        final long token = generation;
         PendingDeath capture = new PendingDeath();
         captureDeath(capture);
         String fallback = npcDropRate(source, item);
@@ -1603,7 +1623,7 @@ public class ExamplePlugin extends Plugin
             if (config.diagnosticLogging()) log.info("Wiki drop rate: {} / {} = {}", source, item, rate);
             return description.replace("RATE_PENDING", rate);
         }, executor).thenCombineAsync(capture.screenshot.completeOnTimeout(null, 2, java.util.concurrent.TimeUnit.SECONDS),
-            (text, bytes) -> { sendDiscordNotification(title, text, 0x2ECC71, imageUrl, bytes); return null; }, executor);
+            (text, bytes) -> { if (current(token)) sendDiscordNotification(title, text, 0x2ECC71, imageUrl, bytes); return null; }, executor);
     }
 
 
@@ -1658,7 +1678,8 @@ public class ExamplePlugin extends Plugin
             if (misses == 0) continue;
             final long dry = misses;
             final int threshold = Math.max(1, config.dryStreakMultiplier());
-            PendingDeath capture = new PendingDeath();
+            final long token = generation;
+        PendingDeath capture = new PendingDeath();
             captureDeath(capture);
             wikiPage(source).handleAsync((page, error) -> {
                 try {
@@ -1676,7 +1697,7 @@ public class ExamplePlugin extends Plugin
                 } catch (RuntimeException e) { log.warn("Dry streak rate lookup failed", e); return null; }
             }, executor).thenCombineAsync(capture.screenshot.completeOnTimeout(null, 2, java.util.concurrent.TimeUnit.SECONDS),
                 (text, bytes) -> {
-                    if (text != null) sendDiscordNotification(pickHeadline(DRY_HEADLINES), text, 0xE67E22, null, bytes);
+                    if (current(token) && text != null) sendDiscordNotification(pickHeadline(DRY_HEADLINES), text, 0xE67E22, null, bytes);
                     return null;
                 }, executor);
         }
@@ -1709,10 +1730,11 @@ public class ExamplePlugin extends Plugin
 			String imageUrl)
 	{
         // A missing frame must not prevent delivery of the text report.
+        final long token = generation;
         PendingDeath capture = new PendingDeath();
         captureDeath(capture);
         capture.screenshot.completeOnTimeout(null, 2, java.util.concurrent.TimeUnit.SECONDS)
-            .thenAcceptAsync(bytes -> sendDiscordNotification(title, description, color, imageUrl, bytes), executor);
+            .thenAcceptAsync(bytes -> { if (current(token)) sendDiscordNotification(title, description, color, imageUrl, bytes); }, executor);
     }
 
 	private void clearForensics()
@@ -1839,13 +1861,14 @@ public class ExamplePlugin extends Plugin
 
 	private void finishDeath(String estimate)
 	{
-		PendingDeath death = pendingDeath;
+		final long token = generation;
+        PendingDeath death = pendingDeath;
 		if (death == null) return;
 		pendingDeath = null;
 		String description = death.description + "\n**GP lost:** " + estimate
 				+ "\n\nThe Falador Times is investigating the incident.";
 		death.screenshot.completeOnTimeout(null, 2, java.util.concurrent.TimeUnit.SECONDS)
-				.thenAcceptAsync(bytes -> sendDiscordNotification(death.title, description, 0xE74C3C, null, bytes), executor);
+				.thenAcceptAsync(bytes -> { if (current(token) && config.pvpDeaths()) sendDiscordNotification(death.title, description, 0xE74C3C, null, bytes); }, executor);
 	}
 
 	private void checkPendingDeath(Player player)
@@ -1921,7 +1944,14 @@ public class ExamplePlugin extends Plugin
 		{
 			return;
 		}
-		checkPendingDeath(player);
+		if (!config.pvpDeaths()) {
+            pendingDeath = null;
+            recentOpponents.clear(); recentIncoming.clear();
+            carriedItems = null; carriedValue = -1; snapshotTick = -1; snapshotPlayer = null;
+            if (!player.isDead() && client.getBoostedSkillLevel(Skill.HITPOINTS) > 0) deathReported = false;
+            return;
+        }
+        checkPendingDeath(player);
 		if (trackedWorld != client.getWorld())
 		{
 			clearForensics();
@@ -1966,8 +1996,9 @@ public class ExamplePlugin extends Plugin
 		deathReported = true;
 
 		// Interaction is evidence of possible PvP, never proof of a killer.
-		observeOpponents(player);
-		if (isPvpContext() && !recentOpponents.isEmpty())
+        if (!config.pvpDeaths() && isPvpContext() && (player.getInteracting() instanceof Player || client.getPlayers().stream().anyMatch(other -> other != null && other != player && other.getInteracting() == player))) return;
+        if (config.pvpDeaths()) observeOpponents(player);
+		if (config.pvpDeaths() && isPvpContext() && !recentOpponents.isEmpty())
 		{
 			if (config.pvpDeaths())
 			{
